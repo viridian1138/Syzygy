@@ -1,0 +1,13 @@
+{
+  "id": "syzygy.socketservices",
+  "name": "SocketServices",
+  "version": "0.1.0",
+  "activator": "org.syzygy.socketservices.SocketServicesActivator",
+  "autoStart": true,
+  "usagePoints": [
+    {
+      "id": "syzygy.socketservices.content",
+      "description": "WebXR/content HTTP contributions (path + ContentContributor handler)"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "org.example.dup",
+  "version": "1.0.0",
+  "usagePoints": [
+    {"id": "org.example.point", "name": "One"},
+    {"id": "org.example.point", "name": "Two"}
+  ]
+}

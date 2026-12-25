@@ -1,0 +1,40 @@
+
+
+Instructions for running locally with Steam Frame using ChromiumXR Browser : 
+-----------------------------------------------------------------------------------------------------------------------
+
+
+
+* Install JDK / JRE on Steam Frame using Discover
+
+* Install ChromiumXR
+
+* Switch Steam Frame to Desktop
+
+* Put contents of this repo under $HOME
+
+* Open an LX Terminal within Desktop
+
+* cd to $HOME/Syzygy/build
+
+* chmod +x build.sh
+
+* chmod +x build-plugins.sh
+
+* chmod +x run.sh
+
+* build.sh
+
+* build-plugins.sh
+
+* run.sh  12345
+
+* Leave terminal in-place and switch from Desktop to ChromiumXR (leaving Desktop running)
+
+* Point ChromiumXR To Address:    https://localhost:12345/axt/index.html
+
+* If/when the browser complains, go to "Advanced" and tell it to accept loading https from this address
+
+* After the page loads, press the "Enter XR" button
+
+

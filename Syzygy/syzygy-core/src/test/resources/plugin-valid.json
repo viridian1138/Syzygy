@@ -1,0 +1,21 @@
+{
+  "id": "org.example.plugin",
+  "name": "Example",
+  "version": "1.0.0",
+  "activator": "org.example.Activator",
+  "autoStart": true,
+  "requires": [
+    {"id": "syzygy.core", "version": "[1.0.0,2.0.0)"},
+    {"id": "syzygy.optional"}
+  ],
+  "usagePoints": [
+    {"id": "org.example.point", "name": "Example Point"}
+  ],
+  "usages": [
+    {
+      "usagePoint": "org.example.point",
+      "class": "org.example.Impl",
+      "attributes": {"key": "value", "count": 2, "enabled": true}
+    }
+  ]
+}

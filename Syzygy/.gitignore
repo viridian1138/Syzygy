@@ -1,0 +1,15 @@
+# Build output (compiled classes, runnable plugin bundles)
+build/
+plugins-runtime/
+
+# Java artifacts
+*.class
+*.jar
+
+# IDE / OS clutter
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store

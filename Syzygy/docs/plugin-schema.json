@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Syzygy Plugin Descriptor",
+  "description": "Plugin descriptor for Voyager. No JVM-version lock is permitted; plugins must not be tied to a specific JVM version.",
+  "type": "object",
+  "required": ["id", "version"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "description": "Unique plugin identifier" },
+    "name": { "type": "string", "description": "Human-readable plugin name" },
+    "version": { "type": "string", "minLength": 1, "description": "Dotted numeric plugin version" },
+    "activator": { "type": "string", "description": "Fully qualified PluginActivator implementation class" },
+    "autoStart": { "type": "boolean", "default": false, "description": "Whether Voyager should start this plugin automatically" },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "description": "Version range: [a,b), (a,b], [a], or comma list" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "usagePoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "description": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "usages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["usagePoint", "class"],
+        "properties": {
+          "usagePoint": { "type": "string", "minLength": 1 },
+          "class": { "type": "string", "minLength": 1 },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

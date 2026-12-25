@@ -1,0 +1,47 @@
+{
+  "id": "syzygy.axt",
+  "name": "AXT (Another WebXR Toolkit)",
+  "version": "0.1.0",
+  "activator": "org.syzygy.axt.AxtActivator",
+  "autoStart": true,
+  "requires": [
+    {"id": "syzygy.socketservices", "version": "[0.1.0,2.0.0)"}
+  ],
+  "usages": [
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.axt.AxtRuntimeContributor",
+      "attributes": { "path": "/axt/axt-runtime.js" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.axt.ThreeModuleContributor",
+      "attributes": { "path": "/axt/three.module.js" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.axt.event.AxtEventContributor",
+      "attributes": { "path": "/axt/event" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.axt.AxtSceneContributor",
+      "attributes": { "path": "/axt/scene" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.axt.AxtAnimationContributor",
+      "attributes": { "path": "/axt/animation" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.axt.AxtPageContributor",
+      "attributes": { "path": "/axt/index.html" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.axt.controller.AxtControllerUpdateContributor",
+      "attributes": { "path": "/axt/controller-update" }
+    }
+  ]
+}
