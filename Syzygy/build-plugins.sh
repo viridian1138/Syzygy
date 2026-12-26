@@ -28,7 +28,7 @@ rm -rf "$RUNTIME"
 mkdir -p "$RUNTIME"
 
 count=0
-for descriptor in $(find plugins -type f -path '*/src/main/plugin/plugin.json' | sort); do
+for descriptor in $(find syzygy-core plugins -type f -path '*/src/main/plugin/plugin.json' | sort); do
     module_dir=${descriptor%/src/main/plugin/plugin.json}
     id=$(sed -n 's/.*"id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$descriptor" | head -n 1)
     if [ -z "$id" ]; then

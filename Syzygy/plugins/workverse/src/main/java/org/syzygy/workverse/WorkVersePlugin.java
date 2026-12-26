@@ -18,17 +18,21 @@
 
 package org.syzygy.workverse;
 
-/**
- * Placeholder for the WorkVerse plugin.
- *
- * <p>Real WorkVerse, Virtual Room, and Virtual Tool logic is added by later tasks.</p>
- */
+import org.syzygy.core.usage.WellKnownUsagePoints;
+import org.syzygy.core.workverse.WorkVerseService;
+
 public final class WorkVersePlugin {
 
-    /** Plugin id. */
     public static final String ID = "syzygy.workverse";
+    public static final String ROOM_USAGE_POINT = WellKnownUsagePoints.VIRTUAL_ROOM;
+    public static final String TOOL_USAGE_POINT = WellKnownUsagePoints.VIRTUAL_TOOL;
+
+    private static volatile WorkVerseService service;
 
     private WorkVersePlugin() {
-        // utility class
     }
+
+    public static WorkVerseService service() { return service; }
+
+    public static void setService(WorkVerseService value) { service = value; }
 }

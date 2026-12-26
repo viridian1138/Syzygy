@@ -85,7 +85,7 @@ public final class AxtRoomBuilder {
         return build(RoomConfig.DEFAULT);
     }
 
-    private static void emitLights(GraphicsContext gc) {
+    public static void emitLights(GraphicsContext gc) {
         gc.appendJs("  {\n");
         gc.appendJs("    const hemi = new THREE.HemisphereLight(0xddeeff, 0x223344, 1.2);\n");
         gc.appendJs("    scene.add(hemi);\n");
@@ -95,7 +95,7 @@ public final class AxtRoomBuilder {
         gc.appendJs("  }\n");
     }
 
-    private static void emitFloor(GraphicsContext gc) {
+    public static void emitFloor(GraphicsContext gc) {
         gc.appendJs("  // " + MARKER_FLOOR + "\n");
         gc.appendJs("  {\n");
         gc.appendJs("    const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10),\n");
@@ -103,7 +103,7 @@ public final class AxtRoomBuilder {
         gc.appendJs("    floor.rotation.x = -Math.PI / 2;\n");
         gc.appendJs("    floor.userData.kind = \"room-floor\";\n");
         gc.appendJs("    scene.add(floor);\n");
-        gc.appendJs("    tmpObj." + APP_CONTEXT + ".roomFloor = floor;\n");
+        gc.appendJs("    tmpObj." + gc.getApplicationContext() + ".roomFloor = floor;\n");
         gc.appendJs("  }\n");
     }
 

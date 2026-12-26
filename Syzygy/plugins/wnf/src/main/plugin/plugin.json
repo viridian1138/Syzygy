@@ -2,5 +2,22 @@
   "id": "syzygy.wnf",
   "name": "WNF",
   "version": "0.1.0",
-  "autoStart": false
+  "activator": "org.syzygy.wnf.WnfActivator",
+  "autoStart": true,
+  "requires": [
+    {"id": "syzygy.core", "version": "[0.1.0,2.0.0)"},
+    {"id": "syzygy.axt", "version": "[0.1.0,2.0.0)"}
+  ],
+  "usages": [
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.wnf.WnfSceneContributor",
+      "attributes": { "path": "/wnf/scene" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.wnf.WnfEventContributor",
+      "attributes": { "path": "/wnf/event" }
+    }
+  ]
 }

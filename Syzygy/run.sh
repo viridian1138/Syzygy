@@ -22,13 +22,15 @@ if [ ! -d "$ROOT/build/classes" ]; then
 fi
 
 # Assemble runnable plugin layout (plugins-runtime/<id>/plugin.json + jar) when missing.
-if [ ! -d "$ROOT/plugins-runtime" ]; then
+if [ ! -d "$ROOT/plugins-runtime" ] || [ ! -f "$ROOT/plugins-runtime/syzygy.core/plugin.json" ]; then
     "$ROOT/build-plugins.sh"
 fi
 
 CP=""
-for dir in "$ROOT"/build/classes/*/; do
-    CP="$CP:$dir"
+for dir in "$ROOT"/build/classes/*/ "$ROOT"/build/classes/plugins/*/; do
+    if [ -d "$dir" ]; then
+        CP="$CP:${dir%/}"
+    fi
 done
 CP=${CP#:}
 

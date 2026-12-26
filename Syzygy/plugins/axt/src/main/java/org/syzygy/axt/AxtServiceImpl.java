@@ -60,6 +60,17 @@ public final class AxtServiceImpl implements AxtService {
         js.line("      return null;");
         js.line("    }");
         js.line("  },");
+        js.line("  postEventTo(path, type, target, payload) {");
+        js.line("    try {");
+        js.line("      return fetch(path || AXT.EVENT_PATH, {");
+        js.line("        method: \"POST\",");
+        js.line("        headers: { \"Content-Type\": \"application/json\" },");
+        js.line("        body: JSON.stringify({ type: type, target: target, payload: payload || {} })");
+        js.line("      }).catch(function () {});");
+        js.line("    } catch (e) {");
+        js.line("      return null;");
+        js.line("    }");
+        js.line("  },");
         js.line("  createRenderer(canvas) {");
         js.line("    const renderer = new THREE.WebGLRenderer({ canvas: canvas || undefined, antialias: true });");
         js.line("    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));");

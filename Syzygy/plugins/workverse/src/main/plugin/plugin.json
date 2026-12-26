@@ -2,5 +2,39 @@
   "id": "syzygy.workverse",
   "name": "WorkVerse",
   "version": "0.1.0",
-  "autoStart": false
+  "activator": "org.syzygy.workverse.WorkVerseActivator",
+  "autoStart": true,
+  "requires": [
+    {"id": "syzygy.core", "version": "[0.1.0,2.0.0)"},
+    {"id": "syzygy.socketservices", "version": "[0.1.0,2.0.0)"},
+    {"id": "syzygy.axt", "version": "[0.1.0,2.0.0)"},
+    {"id": "syzygy.wnf", "version": "[0.1.0,2.0.0)"}
+  ],
+  "usagePoints": [
+    {
+      "id": "syzygy.workverse.virtualroom",
+      "description": "Virtual Room contributions"
+    },
+    {
+      "id": "syzygy.workverse.virtualtool",
+      "description": "Virtual Tool contributions"
+    }
+  ],
+  "usages": [
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.workverse.WorkVerseSceneContributor",
+      "attributes": { "path": "/workverse/scene" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.workverse.WorkVerseEventContributor",
+      "attributes": { "path": "/workverse/event" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.workverse.WorkVersePageContributor",
+      "attributes": { "path": "/workverse" }
+    }
+  ]
 }

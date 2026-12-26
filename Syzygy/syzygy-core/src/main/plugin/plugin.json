@@ -1,0 +1,6 @@
+{
+  "id": "syzygy.core",
+  "name": "Syzygy Core",
+  "version": "0.1.0",
+  "autoStart": true
+}
