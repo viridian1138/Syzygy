@@ -80,6 +80,15 @@ public final class JsBuilder {
         return value ? "true" : "false";
     }
 
+    public static String stringArray(java.util.List<String> values) {
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < values.size(); i++) {
+            if (i > 0) out.append(',');
+            out.append(string(values.get(i)));
+        }
+        return out.append(']').toString();
+    }
+
     private static boolean isIdentifierStart(char c) {
         return Character.isLetter(c) || c == '_' || c == '$';
     }

@@ -11,14 +11,16 @@ import java.util.Objects;
 
 import org.syzygy.axt.widget.Widget;
 
-/**
- * Root scene container. Create a new instance per room/perspective (dynamic),
- * not as a static singleton.
- */
 public final class AxtScene {
+
+    public static final String THREE_PATH = "/axt/three.module.js";
+    public static final String RUNTIME_PATH = "/axt/axt-runtime.js";
 
     private final String appContext;
     private final List<Widget> children = new ArrayList<>();
+    private final List<String> extraJs = new ArrayList<>();
+    private JsContext js;
+    private GraphicsContext graphics;
 
     public AxtScene() {
         this("app");
@@ -28,9 +30,25 @@ public final class AxtScene {
         this.appContext = JsBuilder.identifier(Objects.requireNonNull(appContext, "appContext"));
     }
 
+    public String appContext() { return appContext; }
+
+    public JsContext js() { return js; }
+
     public AxtScene add(Widget widget) {
         children.add(Objects.requireNonNull(widget, "widget"));
         return this;
+    }
+
+    public AxtScene appendJs(String statements) {
+        extraJs.add(Objects.requireNonNull(statements, "statements"));
+        return this;
+    }
+
+    public GraphicsContext graphics() {
+        if (graphics == null) {
+            begin(new JsContext());
+        }
+        return graphics;
     }
 
     public List<Widget> children() {
@@ -38,26 +56,36 @@ public final class AxtScene {
     }
 
     public String buildScript() {
-        JsContext js = new JsContext();
-        begin(js);
+        GraphicsContext gc = graphics();
+        emitInto(gc);
+        end(gc.js());
+        return gc.js().build();
+    }
+
+    public void emitInto(GraphicsContext gc) {
+        Objects.requireNonNull(gc, "gc");
+        JsContext ctx = gc.js();
+        for (String fragment : extraJs) {
+            gc.appendJs(fragment);
+            if (!fragment.endsWith("\n")) gc.appendJs("\n");
+        }
         for (Widget child : children) {
-            String emitted = child.emit(js);
+            String emitted = child.emit(ctx);
             if (emitted != null && !emitted.isEmpty()) {
-                js.append(emitted);
-                if (!emitted.endsWith("\n")) js.line("");
+                gc.appendJs(emitted);
+                if (!emitted.endsWith("\n")) gc.appendJs("\n");
             }
             if (child.elementId() != null) {
-                js.line("  scene.add(" + child.elementId() + ");");
+                gc.appendJs("  scene.add(" + child.elementId() + ");\n");
             }
         }
-        end(js);
-        return js.build();
     }
 
     public GraphicsContext begin(JsContext js) {
         Objects.requireNonNull(js, "js");
-        js.line("import * as THREE from " + JsBuilder.string(AxtServiceImpl.THREE_PATH) + ";");
-        js.line("import { AXT } from " + JsBuilder.string(AxtServiceImpl.RUNTIME_PATH) + ";");
+        this.js = js;
+        js.line("import * as THREE from " + JsBuilder.string(THREE_PATH) + ";");
+        js.line("import { AXT } from " + JsBuilder.string(RUNTIME_PATH) + ";");
         js.line("");
         js.line("export function createScene() {");
         js.line("  const ctx = AXT.createScene();");
@@ -65,7 +93,8 @@ public final class AxtScene {
         js.line("  const camera = ctx.camera;");
         js.line("  const tmpObj = globalThis.tmpObj || (globalThis.tmpObj = {});");
         js.line("  tmpObj." + appContext + " = tmpObj." + appContext + " || {};");
-        return new GraphicsContext(js, "scene", appContext);
+        this.graphics = new GraphicsContext(js, "scene", appContext);
+        return this.graphics;
     }
 
     public void end(JsContext js) {

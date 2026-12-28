@@ -107,7 +107,7 @@ public final class AxtRoomBuilder {
         gc.appendJs("  }\n");
     }
 
-    private static void emitWalls(GraphicsContext gc) {
+    public static void emitWalls(GraphicsContext gc) {
         gc.appendJs("  // " + MARKER_WALLS + "\n");
         gc.appendJs("  {\n");
         gc.appendJs("    const wallMaterial = new THREE.MeshPhongMaterial({ color: 0x334455, side: THREE.DoubleSide });\n");
@@ -129,7 +129,7 @@ public final class AxtRoomBuilder {
         gc.appendJs("    tmpObj." + APP_CONTEXT + "." + var + " = " + var + ";\n");
     }
 
-    private static void emitDesk(GraphicsContext gc) {
+    public static void emitDesk(GraphicsContext gc) {
         gc.appendJs("  // " + MARKER_DESK + "\n");
         gc.appendJs("  {\n");
         gc.appendJs("    const desk = new THREE.Group();\n");

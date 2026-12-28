@@ -33,6 +33,16 @@
     },
     {
       "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.workverse.WorkVerseRoomsContributor",
+      "attributes": { "path": "/workverse/rooms" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.workverse.WorkVerseToolsContributor",
+      "attributes": { "path": "/workverse/tools" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
       "class": "org.syzygy.workverse.WorkVersePageContributor",
       "attributes": { "path": "/workverse" }
     }

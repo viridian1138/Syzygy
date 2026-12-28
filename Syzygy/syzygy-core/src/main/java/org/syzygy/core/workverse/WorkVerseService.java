@@ -4,6 +4,7 @@
  */
 package org.syzygy.core.workverse;
 
+import java.util.List;
 import java.util.Map;
 
 public interface WorkVerseService {
@@ -12,11 +13,21 @@ public interface WorkVerseService {
 
     String currentRoomId();
 
+    VirtualRoom currentRoom();
+
     void setCurrentRoom(String roomId);
 
-    Map<String, String> rooms();
+    List<VirtualRoom> rooms();
 
     Map<String, String> tools();
+
+    List<VirtualTool> availableTools();
+
+    List<String> listTools(String roomId);
+
+    void addTool(String roomId, String toolId);
+
+    void removeTool(String roomId, String toolId);
 
     void registerRoom(String id, String label);
 

@@ -363,8 +363,8 @@ public final class Voyager {
                 activator.start(ctx);
                 activators.put(id, activator);
             }
-            registerUsagesForPlugin(plugin);
             plugin.setState(PluginState.ACTIVE);
+            registerUsagesForPlugin(plugin);
         } catch (VoyagerException e) {
             plugin.setState(PluginState.FAILED);
             cleanupAfterFailure(id, plugin);
