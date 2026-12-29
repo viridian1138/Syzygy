@@ -5,7 +5,7 @@
 package org.syzygy.workverse;
 
 import org.syzygy.axt.AxtScene;
-import org.syzygy.core.workverse.VirtualTool;
+import org.syzygy.workverse.VirtualTool;
 
 public final class SampleVirtualTool2D implements VirtualTool {
 

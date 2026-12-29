@@ -6,8 +6,8 @@ package org.syzygy.workverse;
 
 import org.syzygy.axt.AxtScene;
 import org.syzygy.axt.JsBuilder;
-import org.syzygy.core.workverse.RoomConfig;
-import org.syzygy.core.workverse.VirtualRoom;
+import org.syzygy.workverse.RoomConfig;
+import org.syzygy.workverse.VirtualRoom;
 
 public final class SampleVirtualRoom implements VirtualRoom {
 

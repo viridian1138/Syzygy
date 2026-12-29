@@ -12,8 +12,8 @@ import org.syzygy.axt.JsBuilder;
 import org.syzygy.axt.event.AxtEvent;
 import org.syzygy.core.web.ContentContributor;
 import org.syzygy.core.web.HttpRequestInfo;
-import org.syzygy.core.workverse.VirtualRoom;
-import org.syzygy.core.workverse.WorkVerseService;
+import org.syzygy.workverse.VirtualRoom;
+import org.syzygy.workverse.WorkVerseService;
 
 public final class WorkVerseEventContributor implements ContentContributor {
 

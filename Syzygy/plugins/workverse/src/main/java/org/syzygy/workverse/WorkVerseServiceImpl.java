@@ -22,10 +22,10 @@ import org.syzygy.axt.JsBuilder;
 import org.syzygy.axt.Vector3;
 import org.syzygy.axt.widget.AxtButton;
 import org.syzygy.axt.widget.AxtLabel;
-import org.syzygy.core.workverse.RoomConfig;
-import org.syzygy.core.workverse.VirtualRoom;
-import org.syzygy.core.workverse.VirtualTool;
-import org.syzygy.core.workverse.WorkVerseService;
+import org.syzygy.workverse.RoomConfig;
+import org.syzygy.workverse.VirtualRoom;
+import org.syzygy.workverse.VirtualTool;
+import org.syzygy.workverse.WorkVerseService;
 
 public final class WorkVerseServiceImpl implements WorkVerseService {
 
@@ -208,15 +208,14 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
         AxtScene scene = new AxtScene(APP_CONTEXT);
         GraphicsContext gc = scene.graphics();
         VirtualRoom active = currentRoom();
-        gc.appendJs("scene.userData.kind = " + JsBuilder.string("workverse") + ";\n");
-        gc.appendJs("scene.userData.currentRoom = " + JsBuilder.string(currentRoomId) + ";\n");
-        gc.appendJs("scene.userData.currentRoomName = "
-                + JsBuilder.string(active == null ? currentRoomId : active.displayName()) + ";\n");
-        gc.appendJs("scene.userData.rooms = " + roomsJson() + ";\n");
-        gc.appendJs("scene.userData.availableTools = " + toolsJson(availableTools()) + ";\n");
-        gc.appendJs("scene.userData.roomTools = " + JsBuilder.stringArray(listTools(currentRoomId)) + ";\n");
-        gc.appendJs("  // " + MARKER_SCENE + "\n");
-        gc.appendJs("  // " + MARKER_ROOM_PREFIX + currentRoomId + "\n");
+        gc.sceneString("kind", "workverse");
+        gc.sceneString("currentRoom", currentRoomId);
+        gc.sceneString("currentRoomName", active == null ? currentRoomId : active.displayName());
+        gc.sceneJson("rooms", roomsJson());
+        gc.sceneJson("availableTools", toolsJson(availableTools()));
+        gc.sceneJson("roomTools", JsBuilder.stringArray(listTools(currentRoomId)));
+        gc.comment(MARKER_SCENE);
+        gc.comment(MARKER_ROOM_PREFIX + currentRoomId);
 
         AxtRoomBuilder.emitLights(gc);
         AxtRoomBuilder.emitFloor(gc);
@@ -244,13 +243,10 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
         teleport.setPosition(new Vector3(0, 1.2, -1.5));
         teleport.emitInto(gc);
         teleport.addToScene(gc);
-        gc.appendJs("  // " + MARKER_TELEPORT + "\n");
-        gc.appendJs("workverseTeleport.userData.kind = " + JsBuilder.string("workverse-teleport") + ";\n");
-        gc.appendJs("workverseTeleport.addEventListener(\"click\", function () {\n");
-        gc.appendJs("  AXT.postEventTo(" + JsBuilder.string(EVENT_PATH)
-                + ", \"workverse-teleport\", \"workverseTeleport\", {});\n");
-        gc.appendJs("});\n");
-        gc.appendJs("tmpObj." + APP_CONTEXT + ".teleport = workverseTeleport;\n");
+        gc.comment(MARKER_TELEPORT);
+        gc.objectString("workverseTeleport", "kind", "workverse-teleport");
+        gc.onClickPostEvent("workverseTeleport", EVENT_PATH, "workverse-teleport", "workverseTeleport");
+        gc.exportObject("teleport", "workverseTeleport");
 
         int slot = 0;
         for (String toolId : listTools(currentRoomId)) {
@@ -259,9 +255,8 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
             String id = "workverseTool_" + sanitize(tool.id());
             AxtScene toolScene = new AxtScene(APP_CONTEXT);
             tool.contributeScene(scene, toolScene);
-            gc.appendJs("  // " + MARKER_TOOL_PREFIX + tool.id() + "\n");
-            gc.appendJs("  // " + (tool.is2D() ? MARKER_TOOL_2D_PREFIX : MARKER_TOOL_3D_PREFIX)
-                    + tool.id() + "\n");
+            gc.comment(MARKER_TOOL_PREFIX + tool.id());
+            gc.comment((tool.is2D() ? MARKER_TOOL_2D_PREFIX : MARKER_TOOL_3D_PREFIX) + tool.id());
             toolScene.emitInto(gc);
 
             AxtButton button = new AxtButton(tool.title());
@@ -269,10 +264,10 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
             button.setPosition(new Vector3(-1.0 + slot * 1.0, 1.0, -2.2));
             button.emitInto(gc);
             button.addToScene(gc);
-            gc.appendJs(id + ".userData.kind = " + JsBuilder.string("workverse-tool") + ";\n");
-            gc.appendJs(id + ".userData.toolId = " + JsBuilder.string(tool.id()) + ";\n");
-            gc.appendJs(id + ".userData.is2D = " + JsBuilder.bool(tool.is2D()) + ";\n");
-            gc.appendJs("tmpObj." + APP_CONTEXT + "." + id + " = " + id + ";\n");
+            gc.objectString(id, "kind", "workverse-tool");
+            gc.objectString(id, "toolId", tool.id());
+            gc.objectBoolean(id, "is2D", tool.is2D());
+            gc.exportObject(id, id);
             slot++;
         }
 

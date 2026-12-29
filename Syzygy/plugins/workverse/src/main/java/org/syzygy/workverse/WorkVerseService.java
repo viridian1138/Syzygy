@@ -2,7 +2,7 @@
  * Syzygy - WebXR component development environment.
  * Copyright (C) 2026 The Syzygy Project
  */
-package org.syzygy.core.workverse;
+package org.syzygy.workverse;
 
 import java.util.List;
 import java.util.Map;

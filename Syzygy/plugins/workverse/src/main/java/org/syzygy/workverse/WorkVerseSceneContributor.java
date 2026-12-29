@@ -9,7 +9,7 @@ import java.util.Objects;
 
 import org.syzygy.core.web.ContentContributor;
 import org.syzygy.core.web.HttpRequestInfo;
-import org.syzygy.core.workverse.WorkVerseService;
+import org.syzygy.workverse.WorkVerseService;
 
 public final class WorkVerseSceneContributor implements ContentContributor {
 

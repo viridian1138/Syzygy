@@ -13,7 +13,7 @@ import java.util.Objects;
 import org.syzygy.core.usage.Usage;
 import org.syzygy.core.usage.UsageListener;
 import org.syzygy.core.usage.UsageRegistry;
-import org.syzygy.core.workverse.VirtualTool;
+import org.syzygy.workverse.VirtualTool;
 
 public final class ToolRegistry implements UsageListener, AutoCloseable {
 

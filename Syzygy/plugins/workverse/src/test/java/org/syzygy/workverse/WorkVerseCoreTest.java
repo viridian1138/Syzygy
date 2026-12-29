@@ -22,7 +22,7 @@ import java.util.stream.Stream;
 
 import org.syzygy.core.GlobalProperties;
 import org.syzygy.core.usage.WellKnownUsagePoints;
-import org.syzygy.core.workverse.WorkVerseService;
+import org.syzygy.workverse.WorkVerseService;
 import org.syzygy.socketservices.HttpService;
 import org.syzygy.socketservices.SocketServicesHttpService;
 import org.syzygy.voyager.Voyager;

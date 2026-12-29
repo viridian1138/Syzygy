@@ -7,7 +7,7 @@ package org.syzygy.workverse;
 import org.syzygy.core.plugin.PluginActivator;
 import org.syzygy.core.plugin.PluginContext;
 import org.syzygy.core.usage.UsageRegistry;
-import org.syzygy.core.workverse.WorkVerseService;
+import org.syzygy.workverse.WorkVerseService;
 
 public final class WorkVerseActivator implements PluginActivator {
 

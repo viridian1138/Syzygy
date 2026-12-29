@@ -25,8 +25,8 @@ import java.util.stream.Stream;
 import org.syzygy.core.GlobalProperties;
 import org.syzygy.core.usage.Usage;
 import org.syzygy.core.usage.WellKnownUsagePoints;
-import org.syzygy.core.workverse.VirtualRoom;
-import org.syzygy.core.workverse.WorkVerseService;
+import org.syzygy.workverse.VirtualRoom;
+import org.syzygy.workverse.WorkVerseService;
 import org.syzygy.socketservices.HttpService;
 import org.syzygy.socketservices.SocketServicesHttpService;
 import org.syzygy.voyager.UsageRegistryImpl;
@@ -84,7 +84,7 @@ public final class WorkVerseVirtualRoomTest {
         service.teleport(SampleVirtualRoom.ID);
         assertEquals(SampleVirtualRoom.ID, service.currentRoomId(), "teleported to studio");
         assertNotNull(service.currentRoom(), "current room present");
-        assertEquals(new org.syzygy.core.workverse.RoomConfig(true, true),
+        assertEquals(new org.syzygy.workverse.RoomConfig(true, true),
                 service.currentRoom().config(), "room config");
         String scene = service.assembleScene();
         assertTrue(scene.contains(SampleVirtualRoom.MARKER), scene);

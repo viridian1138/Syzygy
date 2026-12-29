@@ -19,7 +19,7 @@
 package org.syzygy.workverse;
 
 import org.syzygy.core.usage.WellKnownUsagePoints;
-import org.syzygy.core.workverse.WorkVerseService;
+import org.syzygy.workverse.WorkVerseService;
 
 public final class WorkVersePlugin {
 
