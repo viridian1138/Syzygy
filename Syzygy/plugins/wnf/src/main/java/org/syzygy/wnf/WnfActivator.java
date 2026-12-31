@@ -6,7 +6,7 @@ package org.syzygy.wnf;
 
 import org.syzygy.core.plugin.PluginActivator;
 import org.syzygy.core.plugin.PluginContext;
-import org.syzygy.core.wnf.WnfService;
+import org.syzygy.wnf.WnfService;
 
 public final class WnfActivator implements PluginActivator {
 

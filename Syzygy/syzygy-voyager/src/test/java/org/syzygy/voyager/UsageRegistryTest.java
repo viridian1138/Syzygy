@@ -46,7 +46,10 @@ public final class UsageRegistryTest {
 
             final List<List<Usage>> seen = new java.util.ArrayList<>();
             final AtomicInteger otherCount = new AtomicInteger();
-            reg.addUsageListener("pt", (point, current) -> seen.add(current));
+            org.syzygy.core.usage.UsageListener ptListener = (point, current) -> seen.add(current);
+            reg.addUsageListener("pt", ptListener);
+            reg.addUsageListener("pt", ptListener);
+            assertEquals(1, ((UsageRegistryImpl) reg).listenerCount("pt"), "duplicate listener ignored");
             reg.addUsageListener("other", (point, current) -> otherCount.incrementAndGet());
 
             v.startPlugin("P1");

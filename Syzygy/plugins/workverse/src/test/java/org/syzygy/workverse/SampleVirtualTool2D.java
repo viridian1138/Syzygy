@@ -4,6 +4,8 @@
  */
 package org.syzygy.workverse;
 
+import java.util.Map;
+
 import org.syzygy.axt.AxtScene;
 import org.syzygy.workverse.VirtualTool;
 
@@ -24,7 +26,7 @@ public final class SampleVirtualTool2D implements VirtualTool {
 
     @Override
     public void contributeScene(AxtScene roomScene, AxtScene toolScene) {
-        toolScene.appendJs("  // " + MARKER + "\n");
-        toolScene.appendJs("scene.userData.notes2d = { kind: \"workverse-panel\", is2D: true };\n");
+        toolScene.comment(MARKER);
+        toolScene.sceneObject("notes2d", "workverse-panel", Map.of("is2D", true));
     }
 }

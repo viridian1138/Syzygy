@@ -141,16 +141,31 @@ public final class WorkVerseVirtualRoomTest {
                     + "\"requires\":[{\"id\":\"syzygy.workverse\",\"version\":\"[0.1.0,2.0.0)\"}],"
                     + "\"usages\":[{\"usagePoint\":\"syzygy.workverse.virtualroom\","
                     + "\"class\":\"org.syzygy.workverse.SampleVirtualRoom\"}]}\n");
+            Path roomDir2 = temp.resolve("test-room2");
+            Files.createDirectories(roomDir2);
+            Files.writeString(roomDir2.resolve("plugin.json"), "{"
+                    + "\"id\":\"test-room2\",\"name\":\"Test Room 2\",\"version\":\"0.1.0\",\"autoStart\":true,"
+                    + "\"requires\":[{\"id\":\"syzygy.workverse\",\"version\":\"[0.1.0,2.0.0)\"}],"
+                    + "\"usages\":[{\"usagePoint\":\"syzygy.workverse.virtualroom\","
+                    + "\"class\":\"org.syzygy.workverse.SecondSampleVirtualRoom\"}]}\n");
 
             System.setProperty(SocketServicesHttpService.PLAIN_HTTP_PROPERTY, "true");
             props.set(Voyager.PLUGINS_DIR_PROPERTY, temp.toString());
             props.set(GlobalProperties.PORT_KEY, "0");
 
             voyager = new Voyager();
+            UsageRegistryImpl registry = voyager.usageRegistry();
+            int roomListenersBefore = registry.listenerCount(WorkVersePlugin.ROOM_USAGE_POINT);
+            int toolListenersBefore = registry.listenerCount(WorkVersePlugin.TOOL_USAGE_POINT);
             voyager.start(props);
             WorkVerseService service = voyager.serviceRegistry().get(WorkVerseService.class);
             assertNotNull(service, "WorkVerseService");
-            assertEquals(List.of(SampleVirtualRoom.ID), ids(service.rooms()), "room discovered on start");
+            assertEquals(roomListenersBefore + 1, registry.listenerCount(WorkVersePlugin.ROOM_USAGE_POINT),
+                    "room listener registered on start");
+            assertEquals(toolListenersBefore + 1, registry.listenerCount(WorkVersePlugin.TOOL_USAGE_POINT),
+                    "tool listener registered on start");
+            assertEquals(List.of(SecondSampleVirtualRoom.ID, SampleVirtualRoom.ID),
+                    ids(service.rooms()), "rooms discovered on start");
             HttpService http = voyager.serviceRegistry().get(HttpService.class);
             String base = http.getBaseUrl();
             service.teleport(SampleVirtualRoom.ID);
@@ -158,15 +173,29 @@ public final class WorkVerseVirtualRoomTest {
                     "room contribution in scene");
 
             voyager.stopPlugin("test-room");
-            assertTrue(service.rooms().isEmpty(), "room removed on stop");
-            assertFalse(httpGet(base + "workverse/scene", "GET", null).body.contains(SampleVirtualRoom.MARKER),
-                    "contribution removed from scene");
+            assertEquals(List.of(SecondSampleVirtualRoom.ID), ids(service.rooms()), "stopped room removed");
+            assertEquals(SecondSampleVirtualRoom.ID, service.currentRoomId(),
+                    "current room falls back when its plugin stops");
+            String sceneAfterStop = httpGet(base + "workverse/scene", "GET", null).body;
+            assertFalse(sceneAfterStop.contains(SampleVirtualRoom.MARKER), "contribution removed from scene");
+            assertTrue(sceneAfterStop.contains(SecondSampleVirtualRoom.MARKER), "fallback room in scene");
+            assertTrue(sceneAfterStop.contains("scene.userData.currentRoom = \""
+                    + SecondSampleVirtualRoom.ID + "\";"), "scene reflects fallback room");
 
             voyager.startPlugin("test-room");
-            assertEquals(List.of(SampleVirtualRoom.ID), ids(service.rooms()), "room rediscovered on restart");
+            assertEquals(List.of(SecondSampleVirtualRoom.ID, SampleVirtualRoom.ID),
+                    ids(service.rooms()), "room rediscovered on restart");
+
+            voyager.stopPlugin("test-room");
+            voyager.stopPlugin("test-room2");
+            voyager.stopPlugin("syzygy.workverse");
+            assertEquals(roomListenersBefore, registry.listenerCount(WorkVersePlugin.ROOM_USAGE_POINT),
+                    "room listener removed on workverse stop");
+            assertEquals(toolListenersBefore, registry.listenerCount(WorkVersePlugin.TOOL_USAGE_POINT),
+                    "tool listener removed on workverse stop");
         } finally {
             if (voyager != null) {
-                for (String id : List.of("test-room", "syzygy.workverse", "syzygy.wnf",
+                for (String id : List.of("test-room2", "test-room", "syzygy.workverse", "syzygy.wnf",
                         "syzygy.axt", "syzygy.socketservices")) {
                     try { voyager.stopPlugin(id); } catch (Exception ignored) { }
                 }

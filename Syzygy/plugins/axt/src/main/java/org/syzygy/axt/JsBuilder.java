@@ -89,6 +89,38 @@ public final class JsBuilder {
         return out.append(']').toString();
     }
 
+    public static String value(Object value) {
+        if (value == null) return "null";
+        if (value instanceof String s) return string(s);
+        if (value instanceof Boolean b) return bool(b);
+        if (value instanceof Number n) return number(n.doubleValue());
+        if (value instanceof java.util.List<?> list) return arrayLiteral(list);
+        if (value instanceof java.util.Map<?, ?> map) return objectLiteral(map);
+        throw new IllegalArgumentException("Unsupported JS value type: " + value.getClass().getName());
+    }
+
+    public static String arrayLiteral(java.util.List<?> values) {
+        Objects.requireNonNull(values, "values");
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < values.size(); i++) {
+            if (i > 0) out.append(',');
+            out.append(value(values.get(i)));
+        }
+        return out.append(']').toString();
+    }
+
+    public static String objectLiteral(java.util.Map<?, ?> properties) {
+        Objects.requireNonNull(properties, "properties");
+        StringBuilder out = new StringBuilder("{");
+        boolean first = true;
+        for (java.util.Map.Entry<?, ?> entry : properties.entrySet()) {
+            if (!first) out.append(',');
+            first = false;
+            out.append(string(String.valueOf(entry.getKey()))).append(':').append(value(entry.getValue()));
+        }
+        return out.append('}').toString();
+    }
+
     private static boolean isIdentifierStart(char c) {
         return Character.isLetter(c) || c == '_' || c == '$';
     }

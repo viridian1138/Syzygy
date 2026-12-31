@@ -53,7 +53,10 @@ public final class UsageRegistryImpl implements UsageRegistry {
         Objects.requireNonNull(usagePointId, "usagePointId");
         Objects.requireNonNull(listener, "listener");
         synchronized (lock) {
-            listenersByPoint.computeIfAbsent(usagePointId, k -> new ArrayList<>()).add(listener);
+            List<UsageListener> list = listenersByPoint.computeIfAbsent(usagePointId, k -> new ArrayList<>());
+            if (!list.contains(listener)) {
+                list.add(listener);
+            }
         }
     }
 
@@ -77,6 +80,14 @@ public final class UsageRegistryImpl implements UsageRegistry {
                     listenersByPoint.remove(usagePointId);
                 }
             }
+        }
+    }
+
+    public int listenerCount(String usagePointId) {
+        Objects.requireNonNull(usagePointId, "usagePointId");
+        synchronized (lock) {
+            List<UsageListener> list = listenersByPoint.get(usagePointId);
+            return list == null ? 0 : list.size();
         }
     }
 

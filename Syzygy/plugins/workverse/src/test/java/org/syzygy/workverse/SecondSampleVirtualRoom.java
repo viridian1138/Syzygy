@@ -5,7 +5,6 @@
 package org.syzygy.workverse;
 
 import org.syzygy.axt.AxtScene;
-import org.syzygy.axt.JsBuilder;
 import org.syzygy.workverse.RoomConfig;
 import org.syzygy.workverse.VirtualRoom;
 
@@ -26,7 +25,7 @@ public final class SecondSampleVirtualRoom implements VirtualRoom {
 
     @Override
     public void contributeScene(AxtScene scene) {
-        scene.appendJs("  // " + MARKER + "\n");
-        scene.appendJs("scene.userData.sampleRoom = " + JsBuilder.string(ID) + ";\n");
+        scene.comment(MARKER);
+        scene.sceneString("sampleRoom", ID);
     }
 }

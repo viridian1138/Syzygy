@@ -16,6 +16,7 @@ import java.security.KeyStore;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -89,6 +90,48 @@ public final class AxtWebXrSceneTest {
         assertTrue(js.contains("tmpObj.artScene.testButton.scale.set(2, 2, 2);"), js);
         assertTrue(js.contains("tmpObj.artScene.testButton.visible = false;"), js);
         assertTrue(js.contains("tmpObj.artScene.testButton.userData.setState(\"press\");"), js);
+    }
+
+    public static void testStructuredSceneApisEmitWithoutRawJs() {
+        Map<String, Object> attributes = new LinkedHashMap<>();
+        attributes.put("roomId", "room.java");
+        attributes.put("is2D", true);
+        attributes.put("scale", 1.5);
+        attributes.put("tags", List.of("floor", "a\"b"));
+
+        AxtScene contributed = new AxtScene("artScene");
+        contributed.comment("plugin:marker")
+                .sceneString("roomName", "Java \"Room\"")
+                .sceneObject("javaRoomFloor", "workverse-room-floor", attributes)
+                .sceneBoolean("initialized", true)
+                .sceneNumber("version", 2)
+                .sceneArray("tools", List.of("navigator", "console"));
+
+        GraphicsContext gc = new GraphicsContext(new JsContext(), "scene", "artScene");
+        contributed.emitInto(gc);
+        String js = gc.script();
+        assertTrue(js.contains("  // plugin:marker\n"), "comment");
+        assertTrue(js.contains("scene.userData.roomName = \"Java \\\"Room\\\"\";"), "roomName");
+        assertTrue(js.contains("scene.userData.javaRoomFloor = {\"kind\":\"workverse-room-floor\","
+                + "\"roomId\":\"room.java\",\"is2D\":true,\"scale\":1.5,"
+                + "\"tags\":[\"floor\",\"a\\\"b\"]};"), "javaRoomFloor");
+        assertTrue(js.contains("scene.userData.initialized = true;"), "initialized");
+        assertTrue(js.contains("scene.userData.version = 2;"), "version");
+        assertTrue(js.contains("scene.userData.tools = [\"navigator\",\"console\"];"), "tools");
+
+        GraphicsContext custom = new GraphicsContext(new JsContext(), "myScene", "customCtx");
+        contributed.emitInto(custom);
+        assertTrue(custom.script().contains("myScene.userData.roomName = \"Java \\\"Room\\\"\";"),
+                custom.script());
+        custom.sceneObject("entry", "item", Map.of("id", 1));
+        custom.objectString("myObj", "label", "Desk");
+        custom.objectNumber("myObj", "height", 0.75);
+        custom.objectObject("myObj", "meta", Map.of("kind", "desk"));
+        String customJs = custom.script();
+        assertTrue(customJs.contains("myScene.userData.entry = {\"kind\":\"item\",\"id\":1};"), customJs);
+        assertTrue(customJs.contains("myObj.userData.label = \"Desk\";"), customJs);
+        assertTrue(customJs.contains("myObj.userData.height = 0.75;"), customJs);
+        assertTrue(customJs.contains("myObj.userData.meta = {\"kind\":\"desk\"};"), customJs);
     }
 
     public static void testRuntimeBootstrapStaticAssertions() {

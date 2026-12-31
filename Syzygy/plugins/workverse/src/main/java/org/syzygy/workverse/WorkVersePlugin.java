@@ -26,6 +26,8 @@ public final class WorkVersePlugin {
     public static final String ID = "syzygy.workverse";
     public static final String ROOM_USAGE_POINT = WellKnownUsagePoints.VIRTUAL_ROOM;
     public static final String TOOL_USAGE_POINT = WellKnownUsagePoints.VIRTUAL_TOOL;
+    public static final String STOP_PATH = "/workverse/stop";
+    public static final String STOP_CONFIRM_PATH = "/workverse/stop/confirm";
 
     private static volatile WorkVerseService service;
 

@@ -14,6 +14,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.syzygy.core.plugin.StopValidation;
+import org.syzygy.core.plugin.VoyagerAdmin;
 
 import org.syzygy.axt.AxtRoomBuilder;
 import org.syzygy.axt.AxtScene;
@@ -47,9 +52,14 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
     private final Map<String, VirtualTool> legacyTools = new LinkedHashMap<>();
     private final Set<String> globalTools = new TreeSet<>();
     private final Map<String, Set<String>> roomTools = new TreeMap<>();
+    private final Map<String, Set<String>> declinedDefaultTools = new TreeMap<>();
     private final Map<String, String> tools = new LinkedHashMap<>();
+    private final Runnable roomsChangedListener = this::onRoomsChanged;
+    private final Runnable toolsChangedListener = this::onToolsChanged;
+    private final Map<String, PendingStop> pendingStops = new ConcurrentHashMap<>();
     private RoomRegistry roomRegistry;
     private ToolRegistry toolRegistry;
+    private VoyagerAdmin voyagerAdmin;
     private String currentRoomId = DEFAULT_ROOM_ID;
 
     public WorkVerseServiceImpl() {
@@ -61,25 +71,40 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
     }
 
     public void attachRoomRegistry(RoomRegistry roomRegistry) {
+        if (this.roomRegistry == roomRegistry) {
+            return;
+        }
         if (this.roomRegistry != null) {
-            this.roomRegistry.removeRoomsChangedListener(this::onRoomsChanged);
+            this.roomRegistry.removeRoomsChangedListener(roomsChangedListener);
         }
         this.roomRegistry = roomRegistry;
         if (roomRegistry != null) {
-            roomRegistry.addRoomsChangedListener(this::onRoomsChanged);
+            roomRegistry.addRoomsChangedListener(roomsChangedListener);
             onRoomsChanged();
         }
     }
 
     public void attachToolRegistry(ToolRegistry toolRegistry) {
+        if (this.toolRegistry == toolRegistry) {
+            return;
+        }
         if (this.toolRegistry != null) {
-            this.toolRegistry.removeToolsChangedListener(this::onToolsChanged);
+            this.toolRegistry.removeToolsChangedListener(toolsChangedListener);
         }
         this.toolRegistry = toolRegistry;
         if (toolRegistry != null) {
-            toolRegistry.addToolsChangedListener(this::onToolsChanged);
+            toolRegistry.addToolsChangedListener(toolsChangedListener);
             onToolsChanged();
         }
+    }
+
+    public void setVoyagerAdmin(VoyagerAdmin voyagerAdmin) {
+        this.voyagerAdmin = voyagerAdmin;
+    }
+
+    public void detachRegistries() {
+        attachRoomRegistry(null);
+        attachToolRegistry(null);
     }
 
     @Override
@@ -102,6 +127,7 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
             throw new IllegalArgumentException("Unknown room: " + id);
         }
         currentRoomId = id;
+        applyDefaultTools(id);
     }
 
     @Override
@@ -166,6 +192,7 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
         if (assigned != null) {
             assigned.remove(tool.id());
         }
+        declinedDefaultTools.computeIfAbsent(id, k -> new TreeSet<>()).add(tool.id());
     }
 
     @Override
@@ -198,9 +225,77 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
                 }
             }
             currentRoomId = available.get((index + 1) % available.size()).id();
+            applyDefaultTools(currentRoomId);
             return;
         }
         setCurrentRoom(targetRoomId);
+    }
+
+    @Override
+    public StopRequestResult userRequestStop(String pluginId) {
+        String id = normalizeId(pluginId, "pluginId");
+        VoyagerAdmin admin = requireVoyagerAdmin();
+        StopValidation validation = admin.validateStop(id);
+        List<String> affected = validation.affected();
+        if (affected == null) {
+            affected = List.of();
+        }
+        boolean needsVerification = validation.removesVirtualRoomPoint() || validation.removesVirtualToolPoint();
+        if (!needsVerification) {
+            pendingStops.remove(id);
+            return new StopRequestResult(true, false, id, affected, "Stop allowed", null);
+        }
+        String token = UUID.randomUUID().toString();
+        pendingStops.put(id, new PendingStop(token, affected));
+        String msg = "Verification required: stop affects " + String.join(", ", affected)
+                + (validation.warnings().isEmpty() ? "" : " (" + String.join("; ", validation.warnings()) + ")");
+        return new StopRequestResult(false, true, id, affected, msg, token);
+    }
+
+    @Override
+    public StopRequestResult confirmStop(String pluginId, String token) {
+        String id = normalizeId(pluginId, "pluginId");
+        VoyagerAdmin admin = requireVoyagerAdmin();
+        StopValidation validation = admin.validateStop(id);
+        boolean needsVerification = validation.removesVirtualRoomPoint() || validation.removesVirtualToolPoint();
+        if (!needsVerification) {
+            pendingStops.remove(id);
+            try {
+                admin.stopRecursive(id);
+                refreshAfterStop();
+                return new StopRequestResult(true, false, id, validation.affected(), "Stopped", null);
+            } catch (Exception e) {
+                return new StopRequestResult(false, false, id, validation.affected(), String.valueOf(e.getMessage()), null);
+            }
+        }
+        if (token == null || token.isEmpty()) {
+            return new StopRequestResult(false, true, id, validation.affected(), "Invalid or expired stop token", null);
+        }
+        PendingStop pending = pendingStops.get(id);
+        if (pending == null || !pending.token.equals(token) || !pending.affected.equals(validation.affected())) {
+            return new StopRequestResult(false, true, id, validation.affected(), "Invalid or expired stop token", null);
+        }
+        try {
+            admin.stopRecursive(id);
+            pendingStops.remove(id);
+            refreshAfterStop();
+            return new StopRequestResult(true, false, id, validation.affected(), "Stopped", null);
+        } catch (Exception e) {
+            return new StopRequestResult(false, false, id, validation.affected(), String.valueOf(e.getMessage()), null);
+        }
+    }
+
+    private VoyagerAdmin requireVoyagerAdmin() {
+        if (voyagerAdmin == null) {
+            throw new IllegalStateException("VoyagerAdmin not available");
+        }
+        return voyagerAdmin;
+    }
+
+    private void refreshAfterStop() {
+        // Re-read registries and rebuild state; usage listeners should also have fired.
+        onRoomsChanged();
+        onToolsChanged();
     }
 
     @Override
@@ -251,7 +346,10 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
         int slot = 0;
         for (String toolId : listTools(currentRoomId)) {
             VirtualTool tool = findTool(toolId);
-            if (tool == null) continue;
+            if (tool == null) {
+                System.err.println("[workverse] missing tool id " + toolId + " in room " + currentRoomId);
+                continue;
+            }
             String id = "workverseTool_" + sanitize(tool.id());
             AxtScene toolScene = new AxtScene(APP_CONTEXT);
             tool.contributeScene(scene, toolScene);
@@ -341,9 +439,16 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
         if (!DEFAULT_ROOM_ID.equals(currentRoomId) && !TELEPORT_ROOM_ID.equals(currentRoomId)
                 && findRoom(currentRoomId) == null) {
             List<VirtualRoom> available = rooms();
-            currentRoomId = available.isEmpty() ? DEFAULT_ROOM_ID : available.get(0).id();
+            String next = available.isEmpty() ? DEFAULT_ROOM_ID : available.get(0).id();
+            if (!next.equals(currentRoomId)) {
+                System.err.println("[workverse] current room " + currentRoomId
+                        + " no longer available; teleporting to " + next);
+            }
+            currentRoomId = next;
         }
         roomTools.keySet().removeIf(id -> !DEFAULT_ROOM_ID.equals(id) && findRoom(id) == null);
+        declinedDefaultTools.keySet().removeIf(id -> !DEFAULT_ROOM_ID.equals(id) && findRoom(id) == null);
+        applyDefaultTools(currentRoomId);
     }
 
     private void onToolsChanged() {
@@ -352,8 +457,33 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
             available.add(tool.id());
         }
         globalTools.retainAll(available);
-        for (Set<String> assigned : roomTools.values()) {
+        for (Map.Entry<String, Set<String>> entry : roomTools.entrySet()) {
+            Set<String> assigned = entry.getValue();
+            int before = assigned.size();
             assigned.retainAll(available);
+            if (assigned.size() != before) {
+                System.err.println("[workverse] removed unavailable tools from room " + entry.getKey());
+            }
+        }
+        applyDefaultTools(currentRoomId);
+    }
+
+    private void applyDefaultTools(String roomId) {
+        if (roomId == null || DEFAULT_ROOM_ID.equals(roomId) || TELEPORT_ROOM_ID.equals(roomId)) {
+            return;
+        }
+        VirtualRoom room = findRoom(roomId);
+        if (room == null || room.defaultToolIds() == null || room.defaultToolIds().isEmpty()) {
+            return;
+        }
+        Set<String> declined = declinedDefaultTools.getOrDefault(roomId, Collections.emptySet());
+        for (String toolId : room.defaultToolIds()) {
+            if (toolId == null || toolId.isEmpty() || declined.contains(toolId)) {
+                continue;
+            }
+            if (findTool(toolId) != null) {
+                roomTools.computeIfAbsent(roomId, k -> new TreeSet<>()).add(toolId);
+            }
         }
     }
 
@@ -420,5 +550,15 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
         @Override public String title() { return title; }
         @Override public boolean is2D() { return is2D; }
         @Override public void contributeScene(AxtScene roomScene, AxtScene toolScene) { }
+    }
+
+    private static final class PendingStop {
+        final String token;
+        final List<String> affected;
+
+        private PendingStop(String token, List<String> affected) {
+            this.token = token;
+            this.affected = affected == null ? List.of() : List.copyOf(affected);
+        }
     }
 }

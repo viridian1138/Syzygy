@@ -7,11 +7,11 @@ package org.syzygy.wnf;
 import java.util.List;
 import java.util.Objects;
 
-import org.syzygy.core.wnf.Bounds;
-import org.syzygy.core.wnf.Edge;
-import org.syzygy.core.wnf.Node;
-import org.syzygy.core.wnf.NodeGraph;
-import org.syzygy.core.wnf.WnfService;
+import org.syzygy.wnf.Bounds;
+import org.syzygy.wnf.Edge;
+import org.syzygy.wnf.Node;
+import org.syzygy.wnf.NodeGraph;
+import org.syzygy.wnf.WnfService;
 
 public final class WnfServiceImpl implements WnfService {
 

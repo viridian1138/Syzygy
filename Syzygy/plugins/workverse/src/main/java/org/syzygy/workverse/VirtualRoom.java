@@ -4,6 +4,8 @@
  */
 package org.syzygy.workverse;
 
+import java.util.List;
+
 import org.syzygy.axt.AxtScene;
 
 public interface VirtualRoom {
@@ -13,6 +15,8 @@ public interface VirtualRoom {
     String displayName();
 
     RoomConfig config();
+
+    default List<String> defaultToolIds() { return List.of(); }
 
     void contributeScene(AxtScene scene);
 }

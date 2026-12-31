@@ -20,6 +20,7 @@ public final class WorkVerseActivator implements PluginActivator {
         WorkVerseServiceImpl impl = new WorkVerseServiceImpl();
         context.registerService(WorkVerseService.class, impl);
         WorkVersePlugin.setService(impl);
+        impl.setVoyagerAdmin(context.getVoyagerAdmin());
         registry = context.getUsageRegistry();
         if (registry != null) {
             roomRegistry = new RoomRegistry(registry);
@@ -31,6 +32,10 @@ public final class WorkVerseActivator implements PluginActivator {
 
     @Override
     public void stop() {
+        WorkVerseService service = WorkVersePlugin.service();
+        if (service instanceof WorkVerseServiceImpl) {
+            ((WorkVerseServiceImpl) service).detachRegistries();
+        }
         if (toolRegistry != null) {
             toolRegistry.close();
             toolRegistry = null;

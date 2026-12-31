@@ -10,7 +10,7 @@ import java.util.Objects;
 
 import org.syzygy.axt.JsBuilder;
 import org.syzygy.axt.event.AxtEvent;
-import org.syzygy.core.wnf.Node;
+import org.syzygy.wnf.Node;
 import org.syzygy.core.web.ContentContributor;
 import org.syzygy.core.web.HttpRequestInfo;
 

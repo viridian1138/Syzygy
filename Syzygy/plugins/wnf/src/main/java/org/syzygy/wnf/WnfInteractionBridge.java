@@ -9,13 +9,13 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.syzygy.axt.event.AxtEvent;
-import org.syzygy.core.wnf.DragController;
-import org.syzygy.core.wnf.MoveConstraint;
-import org.syzygy.core.wnf.Node;
-import org.syzygy.core.wnf.NodeGraph;
-import org.syzygy.core.wnf.Ray;
-import org.syzygy.core.wnf.Selection;
-import org.syzygy.core.wnf.Vec3;
+import org.syzygy.wnf.DragController;
+import org.syzygy.wnf.MoveConstraint;
+import org.syzygy.wnf.Node;
+import org.syzygy.wnf.NodeGraph;
+import org.syzygy.wnf.Ray;
+import org.syzygy.wnf.Selection;
+import org.syzygy.wnf.Vec3;
 
 public final class WnfInteractionBridge {
 

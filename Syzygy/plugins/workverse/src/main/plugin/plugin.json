@@ -43,6 +43,16 @@
     },
     {
       "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.workverse.WorkVerseStopContributor",
+      "attributes": { "path": "/workverse/stop" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
+      "class": "org.syzygy.workverse.WorkVerseStopConfirmContributor",
+      "attributes": { "path": "/workverse/stop/confirm" }
+    },
+    {
+      "usagePoint": "syzygy.socketservices.content",
       "class": "org.syzygy.workverse.WorkVersePageContributor",
       "attributes": { "path": "/workverse" }
     }

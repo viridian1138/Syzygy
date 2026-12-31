@@ -15,10 +15,10 @@ import org.syzygy.axt.Vector3;
 import org.syzygy.axt.widget.AxtBox;
 import org.syzygy.axt.widget.AxtEdge;
 import org.syzygy.axt.widget.AxtSphere;
-import org.syzygy.core.wnf.Edge;
-import org.syzygy.core.wnf.Node;
-import org.syzygy.core.wnf.NodeGraph;
-import org.syzygy.core.wnf.Selection;
+import org.syzygy.wnf.Edge;
+import org.syzygy.wnf.Node;
+import org.syzygy.wnf.NodeGraph;
+import org.syzygy.wnf.Selection;
 
 public final class WnfAxtRenderer {
 
@@ -109,7 +109,7 @@ public final class WnfAxtRenderer {
         return cleaned.isEmpty() ? "_" : cleaned;
     }
 
-    private static Vector3 toAxt(org.syzygy.core.wnf.Vec3 v) {
+    private static Vector3 toAxt(org.syzygy.wnf.Vec3 v) {
         return new Vector3(v.x(), v.y(), v.z());
     }
 }

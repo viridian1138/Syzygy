@@ -4,7 +4,7 @@
  */
 package org.syzygy.axt;
 
-import org.syzygy.core.axt.AxtService;
+import org.syzygy.axt.AxtService;
 
 public final class AxtServiceImpl implements AxtService {
 

@@ -4,6 +4,9 @@
  */
 package org.syzygy.axt;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -50,25 +53,61 @@ public final class GraphicsContext {
     }
 
     public void sceneString(String key, String value) {
-        js.line("scene.userData." + JsBuilder.identifier(key) + " = " + JsBuilder.string(value) + ";");
+        sceneValue(key, JsBuilder.string(value));
     }
 
     public void sceneBoolean(String key, boolean value) {
-        js.line("scene.userData." + JsBuilder.identifier(key) + " = " + JsBuilder.bool(value) + ";");
+        sceneValue(key, JsBuilder.bool(value));
+    }
+
+    public void sceneNumber(String key, double value) {
+        sceneValue(key, JsBuilder.number(value));
+    }
+
+    public void sceneArray(String key, List<String> values) {
+        sceneValue(key, JsBuilder.stringArray(values));
     }
 
     public void sceneJson(String key, String json) {
-        js.line("scene.userData." + JsBuilder.identifier(key) + " = " + Objects.requireNonNull(json, "json") + ";");
+        sceneValue(key, Objects.requireNonNull(json, "json"));
+    }
+
+    public void sceneObject(String key, Map<String, ?> properties) {
+        sceneValue(key, JsBuilder.objectLiteral(properties));
+    }
+
+    public void sceneObject(String key, String kind, Map<String, ?> attributes) {
+        Map<String, Object> properties = new LinkedHashMap<>();
+        properties.put("kind", Objects.requireNonNull(kind, "kind"));
+        if (attributes != null) {
+            properties.putAll(attributes);
+        }
+        sceneObject(key, properties);
     }
 
     public void objectString(String objectName, String key, String value) {
-        js.line(JsBuilder.identifier(objectName) + ".userData." + JsBuilder.identifier(key)
-                + " = " + JsBuilder.string(value) + ";");
+        objectValue(objectName, key, JsBuilder.string(value));
     }
 
     public void objectBoolean(String objectName, String key, boolean value) {
+        objectValue(objectName, key, JsBuilder.bool(value));
+    }
+
+    public void objectNumber(String objectName, String key, double value) {
+        objectValue(objectName, key, JsBuilder.number(value));
+    }
+
+    public void objectObject(String objectName, String key, Map<String, ?> properties) {
+        objectValue(objectName, key, JsBuilder.objectLiteral(properties));
+    }
+
+    private void sceneValue(String key, String expression) {
+        js.line(sceneVar + ".userData." + JsBuilder.identifier(key) + " = " + expression + ";");
+    }
+
+    private void objectValue(String objectName, String key, String expression) {
         js.line(JsBuilder.identifier(objectName) + ".userData." + JsBuilder.identifier(key)
-                + " = " + JsBuilder.bool(value) + ";");
+                + " = " + expression + ";");
     }
 
     public void onClickPostEvent(String objectName, String path, String type, String target) {

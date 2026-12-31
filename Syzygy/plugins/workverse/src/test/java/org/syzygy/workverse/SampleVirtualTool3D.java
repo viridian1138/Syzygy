@@ -4,6 +4,8 @@
  */
 package org.syzygy.workverse;
 
+import java.util.Map;
+
 import org.syzygy.axt.AxtScene;
 import org.syzygy.workverse.VirtualTool;
 
@@ -24,7 +26,7 @@ public final class SampleVirtualTool3D implements VirtualTool {
 
     @Override
     public void contributeScene(AxtScene roomScene, AxtScene toolScene) {
-        roomScene.appendJs("  // " + MARKER + "\n");
-        roomScene.appendJs("scene.userData.globe3d = { kind: \"workverse-mesh\", is2D: false };\n");
+        roomScene.comment(MARKER);
+        roomScene.sceneObject("globe3d", "workverse-mesh", Map.of("is2D", false));
     }
 }

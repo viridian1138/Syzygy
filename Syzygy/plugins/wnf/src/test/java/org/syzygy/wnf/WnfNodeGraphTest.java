@@ -11,12 +11,12 @@ import static org.syzygy.test.Assert.assertTrue;
 
 import java.util.List;
 
-import org.syzygy.core.wnf.Bounds;
-import org.syzygy.core.wnf.Edge;
-import org.syzygy.core.wnf.Node;
-import org.syzygy.core.wnf.NodeGraph;
-import org.syzygy.core.wnf.Vec3;
-import org.syzygy.core.wnf.WnfService;
+import org.syzygy.wnf.Bounds;
+import org.syzygy.wnf.Edge;
+import org.syzygy.wnf.Node;
+import org.syzygy.wnf.NodeGraph;
+import org.syzygy.wnf.Vec3;
+import org.syzygy.wnf.WnfService;
 
 public final class WnfNodeGraphTest {
     private WnfNodeGraphTest() {}

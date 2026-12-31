@@ -6,7 +6,7 @@ package org.syzygy.axt;
 
 import org.syzygy.axt.controller.AxtControllerInteraction;
 import org.syzygy.axt.event.AxtEventBus;
-import org.syzygy.core.axt.AxtService;
+import org.syzygy.axt.AxtService;
 import org.syzygy.core.plugin.PluginActivator;
 import org.syzygy.core.plugin.PluginContext;
 

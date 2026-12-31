@@ -2,7 +2,7 @@
  * Syzygy - WebXR component development environment.
  * Copyright (C) 2026 The Syzygy Project
  */
-package org.syzygy.core.wnf;
+package org.syzygy.wnf;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
