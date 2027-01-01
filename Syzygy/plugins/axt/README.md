@@ -65,7 +65,8 @@ state; `scene.userData.animationFrame` tracks the current frame.
 Served paths (registered as `syzygy.socketservices.content` usages in `plugin.json`):
 
 - `/axt/` and `/axt/index.html`: ArtScene HTML page (`AxtPageContributor`), bootstrapping
-  `AXT.boot(createScene, ...)`, polling `/axt/animation?frame=N`, and exposing an `Enter VR` button.
+  `AXT.boot(createScene, ...)`, polling `/axt/animation?frame=N` and
+  `/axt/controller-update`, and exposing an `Enter VR` button.
 - `/axt/scene`: default room scene JS; with `?frame=N`, returns a single animation frame.
 - `/axt/animation?frame=N`: server-generated animation JS for frame `N` (loops every 60 frames).
 - `/axt/axt-runtime.js`: WebXR runtime (`AXT.boot`, `startImmersiveVr`, `createRenderer`,
@@ -80,8 +81,8 @@ Following the Steam Frame OS Virtual Keyboard interaction model, each of the two
 controllers has a server-side `org.syzygy.axt.widget.ControllerVisual` (oriented box) and
 `org.syzygy.axt.widget.PickRay` (oriented beam extending along local -Z), created with
 stable ids `controller0`, `pickRay0`, `controller1`, `pickRay1` by `AxtControllerRig` and
-emitted into ArtScene by `AxtRoomBuilder`. Both start hidden and become visible when the
-controller connects.
+emitted into ArtScene by `AxtRoomBuilder` and into WorkVerse scenes by
+`WorkVerseServiceImpl`. Both start hidden and become visible when the controller connects.
 
 `axt-runtime.js` raycasts from each connected controller on every XR frame. When the
 pick-ray rests on a designatable widget (`axt-button`, `axt-selectable-text`, `axt-label`),
@@ -95,7 +96,13 @@ by `AxtActivator`) listens for those events and calls the widget APIs to move/or
 controller visuals and pick-rays, expand a designated `SelectableText` label (undesignating
 collapses it), highlight a designated `AxtButton`, and drive `press`/`select` states plus
 server-side `press`/`click` events on trigger down/up. Generated incremental JS is served
-at `/axt/controller-update` (`AxtControllerUpdateContributor`) and applied by the page.
+at `/axt/controller-update` (`AxtControllerUpdateContributor`) and applied by both
+`/axt/index.html` and `/workverse`. Updates are emitted for each application context
+registered via `addApplicationContext` (`artScene` by default, `workverse` by
+`WorkVerseActivator`) and guarded by `if (tmpObj.<context>)`, so each page applies only
+updates for its own widgets. Generic `userData.setState` updates let non-AXT widgets such
+as `workverseTeleport` highlight, press, and select under a pick ray; WorkVerse listens
+for the resulting `click` on `AxtEventBus.global()` to trigger teleport.
 Controller events: `controller-connect`, `controller-disconnect`, `controller-move`,
 `designate`, `undesignate`, `trigger-down`, `trigger-up` (`org.syzygy.axt.event.AxtEvent`).
 

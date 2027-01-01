@@ -1,0 +1,17 @@
+{
+  "id": "example.room.debug",
+  "name": "Debug Virtual Room",
+  "version": "0.1.0",
+  "activator": "org.syzygy.example.room.debug.DebugRoomActivator",
+  "autoStart": true,
+  "requires": [
+    {"id": "syzygy.workverse", "version": "[0.1.0,2.0.0)"},
+    {"id": "syzygy.axt", "version": "[0.1.0,2.0.0)"}
+  ],
+  "usages": [
+    {
+      "usagePoint": "syzygy.workverse.virtualroom",
+      "class": "org.syzygy.example.room.debug.DebugRoom"
+    }
+  ]
+}

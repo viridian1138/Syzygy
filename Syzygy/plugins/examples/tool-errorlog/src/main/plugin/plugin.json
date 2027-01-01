@@ -1,0 +1,17 @@
+{
+  "id": "example.tool.errorlog",
+  "name": "Error Log Virtual Tool",
+  "version": "0.1.0",
+  "activator": "org.syzygy.example.tool.errorlog.ErrorLogToolActivator",
+  "autoStart": true,
+  "requires": [
+    {"id": "syzygy.workverse", "version": "[0.1.0,2.0.0)"},
+    {"id": "syzygy.axt", "version": "[0.1.0,2.0.0)"}
+  ],
+  "usages": [
+    {
+      "usagePoint": "syzygy.workverse.virtualtool",
+      "class": "org.syzygy.example.tool.errorlog.ErrorLogTool"
+    }
+  ]
+}

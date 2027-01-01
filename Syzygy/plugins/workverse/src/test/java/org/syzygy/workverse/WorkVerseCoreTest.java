@@ -44,6 +44,10 @@ public final class WorkVerseCoreTest {
         assertTrue(first.contains("workverseTeleport.userData.kind = \"workverse-teleport\";"), first);
         assertTrue(first.contains("AXT.postEventTo(\"/workverse/event\""), first);
         assertTrue(first.contains("room-floor"), first);
+        assertTrue(first.contains("tmpObj.workverse.controller0"), first);
+        assertTrue(first.contains("tmpObj.workverse.controller1"), first);
+        assertTrue(first.contains("tmpObj.workverse.pickRay0"), first);
+        assertTrue(first.contains("tmpObj.workverse.pickRay1"), first);
 
         service.registerRoom("office", "Office");
         service.registerRoom("studio", "Studio");
@@ -94,6 +98,8 @@ public final class WorkVerseCoreTest {
             assertTrue(scene.contentType.contains("javascript"), scene.contentType);
             assertTrue(scene.body.contains(WorkVerseServiceImpl.MARKER_SCENE), scene.body);
             assertTrue(scene.body.contains(WorkVerseServiceImpl.MARKER_TELEPORT), scene.body);
+            assertTrue(scene.body.contains("tmpObj.workverse.controller0"), scene.body);
+            assertTrue(scene.body.contains("tmpObj.workverse.pickRay0"), scene.body);
             assertEquals(scene.body, httpGet(base + "workverse/scene", "GET", null).body);
 
             HttpResult page = httpGet(base + "workverse", "GET", null);
@@ -102,6 +108,8 @@ public final class WorkVerseCoreTest {
             assertTrue(page.body.contains("Enter VR"), page.body);
             assertTrue(page.body.contains("WebXR browser"), page.body);
             assertTrue(page.body.contains("/workverse/scene"), page.body);
+            assertTrue(page.body.contains("/axt/controller-update"), page.body);
+            assertTrue(page.body.contains("AXT.applyUpdateScript"), page.body);
 
             HttpResult teleport = httpGet(base + "workverse/event", "POST",
                     "{\"type\":\"workverse-teleport\",\"target\":\"workverseTeleport\",\"payload\":{}}");

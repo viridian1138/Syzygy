@@ -1,15 +1,22 @@
 /*
  * Syzygy - WebXR component development environment.
  * Copyright (C) 2026 The Syzygy Project
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
  */
 package org.syzygy.axt.controller;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import org.syzygy.axt.AxtRoomBuilder;
 import org.syzygy.axt.GraphicsContext;
+import org.syzygy.axt.JsBuilder;
 import org.syzygy.axt.JsContext;
 import org.syzygy.axt.Vector3;
 import org.syzygy.axt.event.AxtEvent;
@@ -35,6 +42,7 @@ public final class AxtControllerInteraction implements AxtEventHandler {
 
     private final AxtEventBus bus;
     private final AxtControllerRig[] rigs = AxtControllerRig.createAll();
+    private final List<String> appContexts = new ArrayList<>(List.of(AxtRoomBuilder.APP_CONTEXT));
     private final String[] designated = new String[AxtControllerRig.COUNT];
     private final String[] pressed = new String[AxtControllerRig.COUNT];
     private final StringBuilder pendingUpdates = new StringBuilder();
@@ -45,6 +53,17 @@ public final class AxtControllerInteraction implements AxtEventHandler {
 
     public static AxtControllerInteraction global() {
         return GLOBAL;
+    }
+
+    public synchronized void addApplicationContext(String appContext) {
+        String id = JsBuilder.identifier(Objects.requireNonNull(appContext, "appContext"));
+        if (!appContexts.contains(id)) {
+            appContexts.add(id);
+        }
+    }
+
+    public synchronized void removeApplicationContext(String appContext) {
+        appContexts.remove(appContext);
     }
 
     public String designatedBy(int index) {
@@ -89,6 +108,10 @@ public final class AxtControllerInteraction implements AxtEventHandler {
         }
     }
 
+    private synchronized List<String> contexts() {
+        return List.copyOf(appContexts);
+    }
+
     private String process(AxtEvent event) {
         Objects.requireNonNull(event, "event");
         Map<String, Object> payload = event.payload();
@@ -110,34 +133,40 @@ public final class AxtControllerInteraction implements AxtEventHandler {
 
     private String onConnect(Map<String, Object> payload, boolean connected) {
         int index = indexOf(payload, "");
-        GraphicsContext gc = newContext();
         AxtControllerRig rig = rigs[index];
-        rig.visual.setConnected(connected, gc);
-        rig.pickRay.setVisible(connected, gc);
-        if (!connected) {
-            applyDesignation(gc, index, null);
+        StringBuilder out = new StringBuilder();
+        for (String context : contexts()) {
+            GraphicsContext gc = newContext(context);
+            rig.visual.setConnected(connected, gc);
+            rig.pickRay.setVisible(connected, gc);
+            out.append(guard(context, gc.script()));
         }
-        return gc.script();
+        if (!connected) {
+            out.append(applyDesignation(index, null));
+        }
+        return out.toString();
     }
 
     private String onMove(AxtEvent event, Map<String, Object> payload) {
         int index = indexOf(payload, event.target());
         AxtControllerRig rig = rigs[index];
-        GraphicsContext gc = newContext();
         double[] position = numbers(payload.get("position"));
         double[] rotation = numbers(payload.get("rotation"));
-
-        rig.visual.setConnected(true, gc);
-        rig.visual.setPosition(vector(position), gc);
-        rig.visual.setRotation(vector(rotation), gc);
-        rig.pickRay.setVisible(true, gc);
-        rig.pickRay.setPosition(vector(position), gc);
-        rig.pickRay.setRotation(vector(rotation), gc);
-
         String target = stringOrNull(payload.get("designated"));
-        applyDesignation(gc, index, target);
-        rig.pickRay.setDesignated(target, gc);
-        return gc.script();
+        StringBuilder out = new StringBuilder();
+        for (String context : contexts()) {
+            GraphicsContext gc = newContext(context);
+            rig.visual.setConnected(true, gc);
+            rig.visual.setPosition(vector(position), gc);
+            rig.visual.setRotation(vector(rotation), gc);
+            rig.pickRay.setVisible(true, gc);
+            rig.pickRay.setPosition(vector(position), gc);
+            rig.pickRay.setRotation(vector(rotation), gc);
+            rig.pickRay.setDesignated(target, gc);
+            out.append(guard(context, gc.script()));
+        }
+        out.append(applyDesignation(index, target));
+        return out.toString();
     }
 
     private String onTrigger(AxtEvent event, Map<String, Object> payload, boolean down) {
@@ -146,64 +175,101 @@ public final class AxtControllerInteraction implements AxtEventHandler {
         if (target == null) {
             target = designated[index];
         }
-        GraphicsContext gc = newContext();
-        AxtRoomBuilder.ArtSceneWidgets widgets = AxtRoomBuilder.createWidgets();
-        AxtButton button = buttonFor(widgets, target);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("hand", rigs[index].hand);
         data.put("index", index);
         data.put("button", "trigger");
         data.put("designated", target);
-
+        StringBuilder out = new StringBuilder();
         if (down) {
             pressed[index] = target;
-            if (button != null) {
-                button.setState(AxtButtonState.PRESS, gc);
+            for (String context : contexts()) {
+                out.append(guard(context, buttonStateScript(context, target, AxtButtonState.PRESS)));
             }
             bus.publish(new AxtEvent(AxtEvent.TYPE_PRESS, target == null ? "" : target, data));
         } else {
             String released = pressed[index];
             pressed[index] = null;
-            if (button != null) {
-                button.setState(AxtButtonState.SELECT, gc);
+            for (String context : contexts()) {
+                out.append(guard(context, buttonStateScript(context, target, AxtButtonState.SELECT)));
             }
             bus.publish(new AxtEvent(AxtEvent.TYPE_CLICK, released == null ? "" : released, data));
         }
-        return gc.script();
+        return out.toString();
     }
 
-    private void applyDesignation(GraphicsContext gc, int index, String target) {
+    private String applyDesignation(int index, String target) {
         String previous = designated[index];
         if (Objects.equals(previous, target)) {
-            return;
+            return "";
         }
-        AxtRoomBuilder.ArtSceneWidgets widgets = AxtRoomBuilder.createWidgets();
-        if (previous != null) {
-            boolean other = otherHandDesignates(index, previous);
-            if (AxtRoomBuilder.SELECTABLE_TEXT_ID.equals(previous)) {
-                if (!other) {
-                    widgets.selectableText.deselect(gc);
-                }
-            } else {
-                AxtButton oldButton = buttonFor(widgets, previous);
-                if (oldButton != null) {
-                    oldButton.setState(other ? AxtButtonState.HOVER : AxtButtonState.IDLE, gc);
+        StringBuilder out = new StringBuilder();
+        for (String context : contexts()) {
+            GraphicsContext gc = newContext(context);
+            if (previous != null) {
+                boolean other = otherHandDesignates(index, previous);
+                if (AxtRoomBuilder.SELECTABLE_TEXT_ID.equals(previous)) {
+                    if (!other) {
+                        widgets().selectableText.deselect(gc);
+                    }
+                } else {
+                    gc.appendJs(buttonStateScript(context, previous,
+                            other ? AxtButtonState.HOVER : AxtButtonState.IDLE));
                 }
             }
+            if (target != null) {
+                if (AxtRoomBuilder.SELECTABLE_TEXT_ID.equals(target)) {
+                    widgets().selectableText.select(gc);
+                } else {
+                    gc.appendJs(buttonStateScript(context, target, AxtButtonState.HOVER));
+                }
+            }
+            out.append(guard(context, gc.script()));
+        }
+        designated[index] = target;
+        if (previous != null) {
             publishDesignationEvent(AxtEvent.TYPE_UNDESIGNATE, index, previous);
         }
         if (target != null) {
-            if (AxtRoomBuilder.SELECTABLE_TEXT_ID.equals(target)) {
-                widgets.selectableText.select(gc);
-            } else {
-                AxtButton newButton = buttonFor(widgets, target);
-                if (newButton != null) {
-                    newButton.setState(AxtButtonState.HOVER, gc);
-                }
-            }
             publishDesignationEvent(AxtEvent.TYPE_DESIGNATE, index, target);
         }
-        designated[index] = target;
+        return out.toString();
+    }
+
+    private static String buttonStateScript(String context, String target, AxtButtonState state) {
+        if (target == null) {
+            return "";
+        }
+        GraphicsContext gc = newContext(context);
+        AxtButton button = buttonFor(widgets(), target);
+        if (button != null) {
+            button.setState(state, gc);
+            return gc.script();
+        }
+        try {
+            String obj = "tmpObj." + JsBuilder.identifier(context) + "." + JsBuilder.identifier(target);
+            gc.appendJs("if (" + obj + ".userData && typeof " + obj + ".userData.setState === \"function\") {\n");
+            gc.appendJs("  " + obj + ".userData.setState(" + JsBuilder.string(state.id()) + ");\n");
+            gc.appendJs("}\n");
+            return gc.script();
+        } catch (IllegalArgumentException ignored) {
+            return "";
+        }
+    }
+
+    private static String guard(String context, String script) {
+        if (script == null || script.isEmpty()) {
+            return "";
+        }
+        JsBuilder js = new JsBuilder();
+        js.line("if (tmpObj." + JsBuilder.identifier(context) + ") {");
+        for (String line : script.split("\n", -1)) {
+            if (!line.isEmpty()) {
+                js.line("  " + line);
+            }
+        }
+        js.line("}");
+        return js.build();
     }
 
     private boolean otherHandDesignates(int index, String target) {
@@ -222,6 +288,10 @@ public final class AxtControllerInteraction implements AxtEventHandler {
         bus.publish(new AxtEvent(type, target, data));
     }
 
+    private static AxtRoomBuilder.ArtSceneWidgets widgets() {
+        return AxtRoomBuilder.createWidgets();
+    }
+
     private static AxtButton buttonFor(AxtRoomBuilder.ArtSceneWidgets widgets, String id) {
         if (AxtRoomBuilder.ACTION_BUTTON_ID.equals(id)) {
             return widgets.actionButton;
@@ -232,8 +302,8 @@ public final class AxtControllerInteraction implements AxtEventHandler {
         return null;
     }
 
-    private static GraphicsContext newContext() {
-        return new GraphicsContext(new JsContext(), "scene", AxtRoomBuilder.APP_CONTEXT);
+    private static GraphicsContext newContext(String appContext) {
+        return new GraphicsContext(new JsContext(), "scene", appContext);
     }
 
     private static int indexOf(Map<String, Object> payload, String target) {

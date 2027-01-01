@@ -41,7 +41,7 @@ public final class Syzygy {
         GlobalProperties properties = GlobalProperties.getInstance();
         properties.setPort(port);
         configurePluginsDir(properties);
-        System.out.println("Syzygy version 12/31/26 A -- 25 / Rooms  " );
+        System.out.println("Syzygy version 01/01/27 B -- 28 / Bugfix -- Tool Error Log  " );
         System.out.println("Syzygy starting on port " + port);
         String pluginsDir = properties.get(org.syzygy.voyager.Voyager.PLUGINS_DIR_PROPERTY);
         if (pluginsDir != null && !pluginsDir.isBlank()) {

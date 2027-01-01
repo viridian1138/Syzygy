@@ -4,6 +4,8 @@
  */
 package org.syzygy.workverse;
 
+import org.syzygy.axt.controller.AxtControllerInteraction;
+import org.syzygy.axt.event.AxtEventBus;
 import org.syzygy.core.plugin.PluginActivator;
 import org.syzygy.core.plugin.PluginContext;
 import org.syzygy.core.usage.UsageRegistry;
@@ -14,6 +16,7 @@ public final class WorkVerseActivator implements PluginActivator {
     private UsageRegistry registry;
     private RoomRegistry roomRegistry;
     private ToolRegistry toolRegistry;
+    private WorkVerseControllerHandler controllerHandler;
 
     @Override
     public void start(PluginContext context) {
@@ -28,10 +31,18 @@ public final class WorkVerseActivator implements PluginActivator {
             toolRegistry = new ToolRegistry(registry);
             impl.attachToolRegistry(toolRegistry);
         }
+        AxtControllerInteraction.global().addApplicationContext(WorkVerseServiceImpl.APP_CONTEXT);
+        controllerHandler = new WorkVerseControllerHandler(impl);
+        AxtEventBus.global().addHandler(controllerHandler);
     }
 
     @Override
     public void stop() {
+        if (controllerHandler != null) {
+            AxtEventBus.global().removeHandler(controllerHandler);
+            controllerHandler = null;
+        }
+        AxtControllerInteraction.global().removeApplicationContext(WorkVerseServiceImpl.APP_CONTEXT);
         WorkVerseService service = WorkVersePlugin.service();
         if (service instanceof WorkVerseServiceImpl) {
             ((WorkVerseServiceImpl) service).detachRegistries();

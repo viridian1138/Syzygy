@@ -25,6 +25,7 @@ import org.syzygy.axt.AxtScene;
 import org.syzygy.axt.GraphicsContext;
 import org.syzygy.axt.JsBuilder;
 import org.syzygy.axt.Vector3;
+import org.syzygy.axt.controller.AxtControllerRig;
 import org.syzygy.axt.widget.AxtButton;
 import org.syzygy.axt.widget.AxtLabel;
 import org.syzygy.workverse.RoomConfig;
@@ -42,6 +43,7 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
     public static final String MARKER_TOOL_2D_PREFIX = "workverse:tool2d:";
     public static final String MARKER_TOOL_3D_PREFIX = "workverse:tool3d:";
     public static final String MARKER_TELEPORT = "workverse:teleport";
+    public static final String TELEPORT_BUTTON_ID = "workverseTeleport";
     public static final String EVENT_PATH = "/workverse/event";
     public static final String SCENE_PATH = "/workverse/scene";
     public static final String ROOMS_PATH = "/workverse/rooms";
@@ -334,14 +336,21 @@ public final class WorkVerseServiceImpl implements WorkVerseService {
         label.addToScene(gc);
 
         AxtButton teleport = new AxtButton("Teleport");
-        teleport.setElementId("workverseTeleport");
+        teleport.setElementId(TELEPORT_BUTTON_ID);
         teleport.setPosition(new Vector3(0, 1.2, -1.5));
         teleport.emitInto(gc);
         teleport.addToScene(gc);
         gc.comment(MARKER_TELEPORT);
-        gc.objectString("workverseTeleport", "kind", "workverse-teleport");
-        gc.onClickPostEvent("workverseTeleport", EVENT_PATH, "workverse-teleport", "workverseTeleport");
-        gc.exportObject("teleport", "workverseTeleport");
+        gc.objectString(TELEPORT_BUTTON_ID, "kind", "workverse-teleport");
+        gc.onClickPostEvent(TELEPORT_BUTTON_ID, EVENT_PATH, "workverse-teleport", TELEPORT_BUTTON_ID);
+        gc.exportObject("teleport", TELEPORT_BUTTON_ID);
+
+        for (AxtControllerRig rig : AxtControllerRig.createAll()) {
+            rig.visual.emitInto(gc);
+            rig.visual.addToScene(gc);
+            rig.pickRay.emitInto(gc);
+            rig.pickRay.addToScene(gc);
+        }
 
         int slot = 0;
         for (String toolId : listTools(currentRoomId)) {
